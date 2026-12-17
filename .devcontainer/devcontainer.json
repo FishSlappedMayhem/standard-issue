@@ -5,9 +5,7 @@
   // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
   "image": "ghcr.io/fishslappedmayhem/devcontainer:base",
 
-  // Use a named volume instead of your host folder
-  "workspaceFolder": "/workspace",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+  // No workspaceFolder: the default, /workspaces/<name>, is unique per project.
   "runArgs": ["--env-file", "${localWorkspaceFolder}/.env"],
   // Set remote environment variables.
   "remoteEnv": {
@@ -22,34 +20,18 @@
   // 		"type": "volume"
   // 	}
   // ]
-  "mounts": [
-    // Mount the Docker socket to allow using Docker CLI inside the container
-    // Do I need this AND docker-in-docker? Will this cause conflicts?
-    "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
-  ],
 
-  // Features to add to the dev container. More info: https://containers.dev/features.
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {
-      "moby": true,
-      "installDockerBuildx": true,
-      "installDockerComposeSwitch": true,
-      "disableIp6tables": true,
-      "version": "latest",
-      "dockerDashComposeVersion": "v2"
-    },
-    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
-      "version": "latest",
-      "helm": "latest",
-      "minikube": "latest"
-    }
-  },
+  // The base image includes kubectl and Helm. A project that builds images can add
+  // Docker here, but that needs a privileged pod when run in a cluster.
+  // "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
 
   // Use 'forwardPorts' to make a list of ports inside the container available locally.
   // "forwardPorts": [],
 
-  // Use 'postCreateCommand' to run commands after the container is created.
-  // "postCreateCommand": "",
+  // Writes SSH keys from SSH_PRIVATE_KEY_* variables, if there are any. Locally they
+  // come from .env. In a cluster runArgs is ignored, and they come from a Secret
+  // managed by Housing Authority. Skipped on images too old to have the command.
+  "postCreateCommand": "if command -v ssh-runtime-keys > /dev/null; then ssh-runtime-keys; fi",
 
   // Configure tool-specific properties.
   // "customizations": {},
