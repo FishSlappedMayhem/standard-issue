@@ -28,8 +28,10 @@
   // Use 'forwardPorts' to make a list of ports inside the container available locally.
   // "forwardPorts": [],
 
-  // Writes SSH keys from SSH_PRIVATE_KEY_* variables, if there are any.
-  "postCreateCommand": "ssh-runtime-keys",
+  // Writes SSH keys from SSH_PRIVATE_KEY_* variables, if there are any. Locally they
+  // come from .env. In a cluster runArgs is ignored, and they come from a Secret
+  // managed by Housing Authority. Skipped on images too old to have the command.
+  "postCreateCommand": "if command -v ssh-runtime-keys > /dev/null; then ssh-runtime-keys; fi",
 
   // Configure tool-specific properties.
   // "customizations": {},
